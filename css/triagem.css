@@ -583,17 +583,6 @@
     }
 }
 
-.botao-escolher {
-    margin-top: 10px;
-    height: 38px;
-    padding: 0 16px;
-
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
 /* Lista dos 5 últimos pacientes salvos na lateral */
 .lista-pacientes-recentes {
     display: flex;

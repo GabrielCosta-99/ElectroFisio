@@ -13,12 +13,6 @@ import {
 document.addEventListener("DOMContentLoaded", () => {
 
     const abas = ["dados", "questionario", "tens", "fes"];
-    const NOMES_ABAS = {
-        dados: "Dados",
-        questionario: "Questionário",
-        tens: "Mapeamento TENS",
-        fes: "Mapeamento FES"
-    };
 
     const botoesAbas = document.querySelectorAll(".aba-triagem");
     const paineis = document.querySelectorAll(".painel-aba");
@@ -196,6 +190,47 @@ document.addEventListener("DOMContentLoaded", () => {
         abrirAba("dados");
     }
 
+    // Restaura todas as informações preenchidas pelo médico na última triagem salva
+    function preencherTriagemSalva(registro) {
+        if (!registro) return;
+
+        const valores = {
+            ...(registro.dados || {}),
+            ...(registro.questionario || {}),
+            ...(registro.tens || {}),
+            ...(registro.fes || {}),
+            ...(registro.respostas || {})
+        };
+
+        const cpfLimpo = String(valores.cpf || registro.cpfNumeros || "").replace(/\D/g, "");
+        if (cpfLimpo) {
+            valores.cpf = Validacao.formatarCpf(cpfLimpo);
+        }
+
+        Object.entries(valores).forEach(([nome, valor]) => {
+            if (valor === null || valor === undefined) return;
+            const controle = formulario.elements[nome];
+            if (!controle) return;
+
+            if (typeof RadioNodeList !== "undefined" && controle instanceof RadioNodeList) {
+                Array.from(controle).forEach(radio => {
+                    radio.checked = radio.value === String(valor);
+                });
+            } else if (controle.type === "radio" || controle.type === "checkbox") {
+                controle.checked = controle.value === String(valor);
+            } else {
+                controle.value = String(valor);
+            }
+        });
+
+        if (registro.usouTens && typeof calcularTens === "function") {
+            calcularTens();
+        }
+        if (registro.usouFes && typeof calcularFes === "function") {
+            calcularFes();
+        }
+    }
+
     // Limpa todas as abas clínicas (Questionário, TENS e FES), mantendo a aba "Dados"
     function limparAbasExcetoDados() {
         const abasClinicas = ["aba-questionario", "aba-tens", "aba-fes"];
@@ -304,7 +339,9 @@ document.addEventListener("DOMContentLoaded", () => {
         pacienteEncontrado.appendChild(lista);
     }
 
-    async function carregarUltimosPacientesSalvos() {
+    const CHAVE_TRIAGENS = "electrofisio-triagens";
+
+    async function carregarUltimosPacientesSalvos(restaurarUltimo = false) {
         try {
             const usuario = obterUsuarioLogado();
             let registros = [];
@@ -327,7 +364,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             }
 
+            if (registros.length === 0) {
+                try {
+                    registros = JSON.parse(localStorage.getItem(CHAVE_TRIAGENS)) || [];
+                } catch (erro) {
+                    registros = [];
+                }
+            }
+
             registros.sort((a, b) => (b.criadoEmMs || 0) - (a.criadoEmMs || 0));
+
+            if (restaurarUltimo && registros.length > 0) {
+                const ultimoRegistro = registros[0];
+                const dadosUltimo = ultimoRegistro.dados || ultimoRegistro.respostas || {};
+                const cpfUltimo = String(ultimoRegistro.cpfNumeros || dadosUltimo.cpf || "").replace(/\D/g, "");
+
+                cpfSelecionadoLateral = cpfUltimo;
+                preencherTriagemSalva(ultimoRegistro);
+                mensagemTriagem.textContent =
+                    "Última triagem salva de " + (dadosUltimo.nome || "paciente") + " carregada.";
+            }
 
             const pacientesUnicos = [];
             const cpfsVistos = new Set();
@@ -495,8 +551,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ---------- Salvar e Novo ----------
-
-    const CHAVE_TRIAGENS = "electrofisio-triagens";
 
     botaoSalvar.addEventListener("click", async () => {
         const statusDados = inspecionarAba("dados", CAMPOS_DADOS);
@@ -826,8 +880,8 @@ document.addEventListener("DOMContentLoaded", () => {
         mensagemTriagem.textContent = "Nova triagem iniciada.";
     });
 
-    // Carrega os 5 últimos pacientes salvos na lateral ao abrir a página
-    carregarUltimosPacientesSalvos();
+    // Carrega os 5 últimos pacientes salvos na lateral e restaura a última triagem salva ao abrir a página
+    carregarUltimosPacientesSalvos(true);
 
     // Abre na aba pedida pela tela de triagens (triagem.html?aba=tens)
     const abaPedida = new URLSearchParams(window.location.search).get("aba");

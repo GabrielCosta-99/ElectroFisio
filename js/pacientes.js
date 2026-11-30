@@ -183,14 +183,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            // Exibe as 3 informações no cartão
+            // Exibe as 3 informações no cartão e mantém o CPF formatado na barra
             pacienteAtual = paciente;
+            campoCpf.value = formatarCpf(cpf);
             resultadoCpf.textContent = formatarCpf(cpf);
             resultadoNome.textContent = paciente.nome;
             resultadoNascimento.textContent = formatarDataBr(paciente.nascimento);
-
-            // Limpa a barra de pesquisa assim que o paciente aparece
-            campoCpf.value = "";
 
             // Transforma o cartão com as 3 informações em link para triagens.html
             cartaoResultado.classList.add("encontrado");
