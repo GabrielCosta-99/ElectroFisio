@@ -7,6 +7,11 @@
     align-items: start;
 }
 
+/* deixa as colunas encolherem no celular, mesmo com o canvas 3D dentro */
+.grade-eletrodos > * {
+    min-width: 0;
+}
+
 /* Cards brancos */
 .card-branco {
     background-color: var(--branco);

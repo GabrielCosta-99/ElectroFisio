@@ -113,6 +113,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 14px;
+    min-width: 0; /* deixa a coluna encolher no celular, mesmo com o canvas 3D dentro */
 }
 
 /* Cards de conteúdo */
