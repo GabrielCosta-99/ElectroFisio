@@ -880,8 +880,9 @@ document.addEventListener("DOMContentLoaded", () => {
         mensagemTriagem.textContent = "Nova triagem iniciada.";
     });
 
-    // Carrega os 5 últimos pacientes salvos na lateral e restaura a última triagem salva ao abrir a página
-    carregarUltimosPacientesSalvos(true);
+    // Carrega os 5 últimos pacientes salvos na lateral. A triagem abre vazia: as respostas clínicas
+    // de outra sessão não podem vir marcadas numa triagem nova (o profissional escolhe o paciente na lateral).
+    carregarUltimosPacientesSalvos(false);
 
     // Abre na aba pedida pela tela de triagens (triagem.html?aba=tens)
     const abaPedida = new URLSearchParams(window.location.search).get("aba");
