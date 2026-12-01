@@ -173,6 +173,26 @@ body,
   line-height: 1.55;
 }
 
+/* Referências numeradas citadas nas abas */
+.biblioteca-referencias {
+  margin-top: 36px;
+}
+
+.biblioteca-referencias > h2 {
+  margin: 0 0 8px;
+  color: #175B49;
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: bold;
+}
+
+.biblioteca-referencias > p {
+  max-width: 760px;
+  margin: 0 0 18px;
+  color: #3A3F3D;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
 .biblioteca-voltar {
   margin-top: 26px;
   text-align: center;
