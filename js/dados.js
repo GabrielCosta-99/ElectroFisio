@@ -422,6 +422,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         let paciente = obterPacienteInicial();
         if (!paciente || !paciente.cpfNumeros) {
             renderizarColunaEsquerda(null);
+            preencherQuadroDados(null); // tira o paciente de exemplo que vem no HTML
             renderizarUltimosAtendimentos([]);
             botaoEditar.disabled = true;
             mensagem.textContent = "Nenhum paciente selecionado em Pacientes.";
@@ -497,6 +498,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             console.error("Erro ao carregar dados do paciente no Firebase:", erro);
             mensagem.textContent = "Erro ao carregar os dados do paciente no banco de dados.";
         }
+    }
+
+    // Desenha os ícones fixos da tela (lápis, salvar, campos)
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
     }
 
     await carregarTelaDados();
